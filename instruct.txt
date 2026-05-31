@@ -1,0 +1,204 @@
+```python
+markdown_content = """# Interactive Linux Desktop Portfolio: Implementation Guide
+
+This guide details the step-by-step architecture and implementation of an interactive, simulated computer portfolio website.
+
+## 1. Project Architecture & Setup
+
+Create a new web project using your preferred bundler (e.g., Vite with React, fitting a standard MERN stack workflow). Avoid standard `client`/`server` directory names if you prefer a flat structure for the frontend.
+
+
+```
+
+```text
+File generated successfully.
+
+```bash
+npm create vite@latest portfolio -- --template react
+cd portfolio
+npm install
+npm install xterm chart.js react-chartjs-2 lucide-react
+
+```
+
+### Directory Structure
+
+```text
+src/
+ ├── components/
+ │    ├── Monitor.jsx        # Handles the physical computer exterior and power button
+ │    ├── BootSequence.jsx   # The BIOS/Linux boot terminal logs
+ │    ├── DesktopEnvironment.jsx # The main Linux UI
+ │    ├── WindowManager.jsx  # Draggable windows for apps
+ │    └── apps/
+ │         ├── Profile.jsx
+ │         ├── Contact.jsx
+ │         ├── SkillsChart.jsx
+ │         ├── Projects.jsx
+ │         └── TerminalTUI.jsx # The SSH interface
+ ├── assets/
+ │    └── styles/
+ │         └── dark-theme.css # Strict dark mode styling
+ ├── App.jsx
+ └── main.jsx
+
+```
+
+## 2. Global Dark Mode Styling
+
+Ensure the application strictly adheres to a dark mode palette.
+
+```css
+/* src/assets/styles/dark-theme.css */
+:root {
+  --bg-physical: #121212;
+  --bg-screen-off: #000000;
+  --bg-desktop: #1e1e2e;
+  --text-primary: #cdd6f4;
+  --accent-color: #89b4fa;
+  --terminal-bg: #1e1e1e;
+  --terminal-text: #4ade80;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-physical);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+}
+
+```
+
+## 3. The Physical Computer & Boot Sequence
+
+### State Management
+
+In `App.jsx`, track the computer's state:
+
+1. `OFF`
+2. `BOOTING`
+3. `ZOOMING`
+4. `DESKTOP`
+
+### The Power Button
+
+Render a CSS-styled monitor. When the screen is `OFF`, display a physical power button. Clicking it transitions the state to `BOOTING`.
+
+### The Boot Sequence & Zoom
+
+When `BOOTING`, display a black screen with rapid scrolling text mimicking a Linux kernel initialization.
+After a set timeout (e.g., 3 seconds), trigger a CSS transform on the monitor container to scale it up (`transform: scale(1.5)`), filling the viewport. Once the transition ends, set the state to `DESKTOP`.
+
+```javascript
+// Example CSS transition for the zoom effect
+.monitor-container {
+  transition: transform 1.5s cubic-bezier(0.85, 0, 0.15, 1);
+}
+.monitor-container.zoomed {
+  transform: scale(1.2) translateY(5%);
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+}
+
+```
+
+## 4. The Linux Desktop Environment
+
+Create a grid layout for desktop icons. Each icon, when double-clicked, opens a window managed by `WindowManager.jsx`.
+
+**Desktop Icons:**
+
+1. **User Profile:** Opens a window with personal details.
+2. **Contact Info:** Opens a window with email, GitHub, and LinkedIn links.
+3. **Skills Database:** Opens a window utilizing `react-chartjs-2` to display a radar or bar chart of technical skills (e.g., React, Node.js, Rust, Tauri).
+4. **Projects:** Lists major works (e.g., Smart Ambulance Booking System, SHEBS) with outbound links.
+5. **`secret.txt`:** A desktop text file.
+
+## 5. The TUI & Fake SSH Command
+
+When `secret.txt` is opened, it displays:
+
+```text
+To access the master terminal, run the following command in a terminal emulator:
+ssh visitor@da-master-portfolio
+
+```
+
+Provide a "Terminal" app on the desktop. When the user types the exact SSH command, launch the Terminal TUI component.
+
+### Building the TUI (DaMasterStroke)
+
+The TUI mirrors the provided image. It requires a specific ASCII art header and a keyboard-navigable menu.
+
+```javascript
+import React, { useState, useEffect } from 'react';
+
+const TerminalTUI = () => {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const menuItems = ['About Me', 'Works', 'Contact'];
+
+  // Keyboard navigation logic
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'ArrowUp') {
+        setSelectedIndex(prev => (prev > 0 ? prev - 1 : menuItems.length - 1));
+      } else if (e.key === 'ArrowDown') {
+        setSelectedIndex(prev => (prev < menuItems.length - 1 ? prev + 1 : 0));
+      } else if (e.key === 'Enter') {
+        // Handle selection
+      } else if (e.key === 'q' || (e.ctrlKey && e.key === 'c')) {
+        // Exit TUI
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  return (
+    <div style={{ backgroundColor: '#1e1e1e', color: '#4ade80', fontFamily: 'monospace', padding: '20px', height: '100%' }}>
+      <pre style={{ color: '#4ade80' }}>
+{`
+:::::::::::::::::::::::::::::    _    ____ ___ _____ ____      _
+:::::::::::::::::::::::::::::   / \\  |  _ \\_ _|_   _|  _ \\    / \\
+:::::::::::::::::::::::::::::  / _ \\ | |_) | |  | | | |_) |  / _ \\
+::::::::::::::::::::::::::::: / ___ \\|  _ <| |  | | |  _ <  / ___ \\
+:::::::::::::::::::::::::::::/_/   \\_\\_| \\_\\___||_| |_| \\_\\/_/   \\_\\
+
+    > DaMasterStroke v0.1 Terminal Portfolio
+`}
+      </pre>
+
+      <div style={{ marginTop: '2rem' }}>
+        {menuItems.map((item, index) => (
+          <div key={item} style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem' }}>
+            {index === selectedIndex ? (
+              <span style={{ backgroundColor: '#4ade80', color: '#1e1e1e', padding: '0 5px', marginRight: '10px' }}>▶</span>
+            ) : (
+              <span style={{ padding: '0 5px', marginRight: '10px', opacity: 0 }}>▶</span>
+            )}
+            <span style={{ fontSize: '1.2rem' }}>{item}</span>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ position: 'absolute', bottom: '20px', opacity: 0.5 }}>
+        ↑/↓ Navigate · Enter Select · q/ctrl+c Quit
+      </div>
+    </div>
+  );
+};
+
+export default TerminalTUI;
+
+```
+
+## 6. Polishing the Experience
+
+* **Window Management:** Implement dragging using a library like `react-rnd` (Resizable and Draggable) to allow windows to be moved around the desktop natively.
+* **Audio:** Add a subtle mechanical click sound when the power button is pressed, and a low hum during the boot sequence.
+* **Strict Dark Mode:** Enforce the dark theme across all windows, mimicking a customized Linux tiling or stacking window manager (like i3 or GNOME with dark themes).
+* **Database Chart:** For the skills button, format the data in a JSON structure mimicking a database query result, then feed it into `Chart.js` for a visual representation alongside the raw
+
+```

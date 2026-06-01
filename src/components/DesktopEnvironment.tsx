@@ -1,5 +1,5 @@
 import { useReducer, useCallback, useState, useEffect } from 'react';
-import { User, Mail, BarChart3, FolderKanban, FileText, Terminal as TerminalIcon, Globe, Sun, Moon } from 'lucide-react';
+import { User, Mail, BarChart3, FolderKanban, FileText, Terminal as TerminalIcon, Globe, Radio, Sun, Moon } from 'lucide-react';
 import DesktopIcon from './DesktopIcon';
 import WindowManager from './WindowManager';
 import Profile from './apps/Profile';
@@ -9,6 +9,7 @@ import Projects from './apps/Projects';
 import SecretTxt from './apps/SecretTxt';
 import TerminalTUI from './apps/TerminalTUI';
 import Browser from './apps/Browser';
+import Boombox from './apps/Boombox';
 import WeatherWidget from './WeatherWidget';
 import SoundWidget from './SoundWidget';
 import DesktopContext from '../context/DesktopContext';
@@ -36,6 +37,7 @@ type Action =
   | { type: 'CLOSE'; id: string }
   | { type: 'MINIMIZE'; id: string }
   | { type: 'TOGGLE_MAXIMIZE'; id: string }
+  | { type: 'MAXIMIZE'; id: string }
   | { type: 'FOCUS'; id: string }
   | { type: 'UPDATE_WINDOW_STATE'; id: string; x: number; y: number; width: number; height: number }
   | { type: 'TASKBAR_CLICK'; id: string; currentlyActive: string | null };
@@ -76,6 +78,11 @@ function reducer(state: State, action: Action): State {
       return {
         ...state,
         windows: state.windows.map(w => w.id === action.id ? { ...w, maximized: !w.maximized } : w),
+      };
+    case 'MAXIMIZE':
+      return {
+        ...state,
+        windows: state.windows.map(w => w.id === action.id ? { ...w, maximized: true } : w),
       };
     case 'FOCUS':
       return { ...state, activeWindow: action.id };
@@ -146,14 +153,19 @@ export default function DesktopEnvironment() {
     openWindow(icon.id, icon.title, icon.component, baseX, baseY, icon.width || 500, icon.height || 400);
   }, [openWindow, windows.length]);
 
+  const maximizeWindow = useCallback((id: string) => {
+    dispatch({ type: 'MAXIMIZE', id });
+  }, []);
+
   const icons = [
     { id: 'profile', label: 'profile.txt', icon: User, component: <Profile />, title: 'profile.txt' },
     { id: 'contact', label: 'contact.txt', icon: Mail, component: <Contact />, title: 'contact.txt' },
     { id: 'skills', label: 'skills.db', icon: BarChart3, component: <SkillsChart />, title: 'skills.db' },
-    { id: 'projects', label: 'projects', icon: FolderKanban, component: <Projects />, title: 'projects' },
+    { id: 'projects', label: 'Projects', icon: FolderKanban, component: <Projects />, title: 'Projects' },
     { id: 'secret', label: 'secret.txt', icon: FileText, component: <SecretTxt />, title: 'secret.txt', x: 300, y: 60 },
     { id: 'terminal', label: 'Terminal', icon: TerminalIcon, component: <TerminalTUI />, title: 'Terminal', x: 400, y: 80, width: 600, height: 420 },
-    { id: 'browser', label: 'browser', icon: Globe, component: <Browser />, title: 'Browser - Easily Accessible Info at your fingertips', x: 500, y: 60, width: 560, height: 520 },
+    { id: 'browser', label: 'Browser', icon: Globe, component: <Browser />, title: 'Browser', x: 500, y: 60, width: 560, height: 520 },
+    { id: 'boombox', label: 'Boombox', icon: Radio, component: <Boombox />, title: 'Boombox', x: 600, y: 200, width: 440, height: 520 },
   ];
 
   const getWindowPosition = (icon: typeof icons[0]) => {
@@ -163,11 +175,11 @@ export default function DesktopEnvironment() {
   };
 
   return (
-    <DesktopContext.Provider value={{ openApp, darkMode }}>
+    <DesktopContext.Provider value={{ openApp, darkMode, maximizeWindow }}>
     <div className="desktop" data-theme={darkMode ? 'dark' : 'light'}>
       <div className="desktop-wallpaper">
         <div className="desktop-background-text">
-          PORTFOLIO<br />VERSION 1.0
+          RETRO PORTFOLIO<br />VERSION 1.0
         </div>
         <div className="desktop-icons">
           {icons.map(item => (

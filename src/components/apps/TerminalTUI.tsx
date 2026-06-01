@@ -1,67 +1,18 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useDesktop } from '../../context/DesktopContext';
 import { playSound } from '../../utils/sounds';
-
-const ASCII_ART = `
-      ___           ___           ___     
-     /\  \         /\  \         /\__\    
-    /::\  \       /::\  \       /::|  |   
-   /:/\:\  \     /:/\:\  \     /:|:|  |   
-  /::\~\:\  \   /::\~\:\  \   /:/|:|  |__ 
- /:/\:\ \:\__\ /:/\:\ \:\__\ /:/ |:| /\__\
- \/__\:\/:/  / \/_|::\/:/  / \/__|:|/:/  /
-      \::/  /     |:|::/  /      |:/:/  / 
-      /:/  /      |:|\/__/\      |::/  /  
-     /:/  /       |:|  | \:\    /:/  /   
-     \/__/         \|__|  \:\  /:/  /    
-                           \:\/:/  /     
-                            \::/  /      
-                             \/__/       
-`;
-
-const NAME_ASCII = `
-    ____        _   __  __           _              
-   |  _ \  __ _| |_|  \/  | ___  ___| |_ ___ _ __ 
-   | | | |/ _\` | __| |\/| |/ _ \/ __| __/ _ \ '__|
-   | |_| | (_| | |_| |  | |  __/\__ \ ||  __/ |   
-   |____/ \__,_|\__|_|  |_|\___||___/\__\___|_|   
-`;
-
-const TITLE = 'Full-Stack Developer & System Architect';
-
-const menuItems = ['About Me', 'Works', 'Contact'];
-
-const menuContent: Record<string, { title: string; body: string }> = {
-  'About Me': {
-    title: 'About Me',
-    body: 'DaMasterStroke — Full-Stack Developer & System Architect\n\nCrafting elegant digital experiences through clean code\nand thoughtful architecture. Passionate about building\nperformant applications that make a difference.\n\nLanguages: TypeScript, Rust, Python, Go\nFocus: Web, Systems, CLI tools',
-  },
-  Works: {
-    title: 'Works',
-    body: '> Smart Ambulance Booking System\n  Real-time emergency response platform\n  github.com/damasterstroke/smart-ambulance\n\n> SHEBS - Health Ecosystem\n  Integrated health management system\n  github.com/damasterstroke/shebs\n\n> DaMaster Portfolio OS\n  Retro computer-themed portfolio\n\n> NeoVim Config\n  Optimized dev environment config',
-  },
-  Contact: {
-    title: 'Contact',
-    body: 'Email: damasterstroke@proton.me\nGitHub: github.com/damasterstroke\nLinkedIn: linkedin.com/in/damasterstroke\nWeb: damasterstroke.dev',
-  },
-};
-
-const desktopFiles = [
-  { id: 'profile', name: 'profile.txt', desc: 'Personal profile information' },
-  { id: 'contact', name: 'contact.txt', desc: 'Contact details and links' },
-  { id: 'skills', name: 'skills.db', desc: 'Skills database with charts' },
-  { id: 'projects', name: 'projects', desc: 'Project showcase' },
-  { id: 'secret', name: 'secret.txt', desc: 'Master access instructions' },
-  { id: 'terminal', name: 'Terminal', desc: 'Terminal emulator' },
-];
+import { ASCII_ART, NAME_ASCII } from '../../data/tui/ascii';
+import { TITLE, menuItems, menuContent } from '../../data/tui/menu';
+import { desktopFiles } from '../../data/tui/files';
+import { welcomeMessage, helpHint, helpText, errorMessages, tuiStrings, promptSymbol } from '../../data/tui/strings';
 
 type Phase = 'prompt' | 'tui';
 
 export default function TerminalTUI() {
-  const { openApp } = useDesktop();
+  const { openApp, maximizeWindow } = useDesktop();
   const [phase, setPhase] = useState<Phase>('prompt');
   const [input, setInput] = useState('');
-  const [history, setHistory] = useState<string[]>(['Welcome to DaMasterOS Terminal v1.0', 'Type "help" for available commands.', '']);
+  const [history, setHistory] = useState<string[]>([welcomeMessage, helpHint, '']);
   const [cwd, setCwd] = useState('~');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedItem, setSelectedItem] = useState<string | null>(null);
@@ -84,10 +35,11 @@ export default function TerminalTUI() {
     const command = args[0].toLowerCase();
     const rest = args.slice(1).join(' ');
 
-    setHistory(prev => [...prev, `visitor@damasteros ${cwd} $ ${trimmed}`]);
+    setHistory(prev => [...prev, `${promptSymbol} ${cwd} $ ${trimmed}`]);
     setInput('');
 
-    if (command === 'ssh' && trimmed === 'ssh visitor@da-master-portfolio') {
+    if (command === 'ssh' && trimmed === 'ssh visitor@portfolio') {
+      maximizeWindow('terminal');
       setTimeout(() => setPhase('tui'), 300);
       setSelectedIndex(0);
       setSelectedItem(null);
@@ -96,19 +48,7 @@ export default function TerminalTUI() {
 
     switch (command) {
       case 'help':
-        setHistory(prev => [...prev,
-          '',
-          'Available commands:',
-          '  ls              - List desktop files',
-          '  cat <file>      - Open a desktop app',
-          '  cd <dir>        - Change directory',
-          '  pwd             - Print working directory',
-          '  ssh <host>      - SSH to remote host',
-          '  clear           - Clear terminal',
-          '  exit / logout   - Close terminal',
-          '  help            - Show this message',
-          '',
-        ]);
+        setHistory(prev => [...prev, ...helpText]);
         break;
 
       case 'ls':
@@ -117,12 +57,12 @@ export default function TerminalTUI() {
 
       case 'cat': {
         if (!rest) {
-          setHistory(prev => [...prev, 'cat: missing operand']);
+          setHistory(prev => [...prev, errorMessages.catMissingOperand]);
           break;
         }
         const file = desktopFiles.find(f => f.name === rest || f.id === rest);
         if (!file) {
-          setHistory(prev => [...prev, `cat: ${rest}: No such file or directory`]);
+          setHistory(prev => [...prev, errorMessages.catNoSuchFile(rest)]);
           break;
         }
         openApp(file.id);
@@ -139,7 +79,7 @@ export default function TerminalTUI() {
         } else if (desktopFiles.find(f => f.name === rest || f.id === rest)) {
           setCwd(`~/${rest}`);
         } else {
-          setHistory(prev => [...prev, `cd: ${rest}: No such directory`]);
+          setHistory(prev => [...prev, errorMessages.cdNoSuchDir(rest)]);
         }
         break;
 
@@ -153,12 +93,12 @@ export default function TerminalTUI() {
 
       case 'exit':
       case 'logout':
-        setHistory(prev => [...prev, 'logout', 'Connection closed.']);
+        setHistory(prev => [...prev, 'logout', tuiStrings.connectionClosed]);
         setTimeout(() => setHistory([]), 800);
         break;
 
       case 'ssh':
-        setHistory(prev => [...prev, `ssh: connect to host ${args[1] || 'unknown'} port 22: Connection refused`]);
+        setHistory(prev => [...prev, errorMessages.sshRefused(args[1] || 'unknown')]);
         break;
 
       case 'whoami':
@@ -175,7 +115,7 @@ export default function TerminalTUI() {
 
       default:
         if (trimmed) {
-          setHistory(prev => [...prev, `bash: ${command}: command not found`]);
+          setHistory(prev => [...prev, errorMessages.commandNotFound(command)]);
           if (command !== 'ssh') playSound('error.mp3');
         }
         break;
@@ -203,7 +143,7 @@ export default function TerminalTUI() {
           setSelectedItem(menuItems[selectedIndex]);
         } else if (e.key === 'q' || (e.ctrlKey && e.key === 'c')) {
           setPhase('prompt');
-          setHistory(prev => [...prev, '', 'Connection to da-master-portfolio closed.', '']);
+          setHistory(prev => [...prev, '', tuiStrings.connectionClosed, '']);
           setSelectedItem(null);
           setSelectedIndex(0);
         }
@@ -227,19 +167,19 @@ export default function TerminalTUI() {
           <div className="tui-name-section">
             <pre className="tui-name-ascii">{NAME_ASCII}</pre>
             <div className="tui-title">{TITLE}</div>
-            <div className="tui-version">&gt; DaMasterStroke v0.1 Terminal Portfolio</div>
+            <div className="tui-version">{tuiStrings.version}</div>
           </div>
         </div>
 
         <div className="tui-body">
           {selectedItem ? (
             <div className="tui-selected-content">
-              <div className="tui-selected-header">$ cat {selectedItem.toLowerCase().replace(' ', '-')}.md</div>
+              <div className="tui-selected-header">{tuiStrings.tuiCatPrefix(selectedItem)}</div>
               <pre className="tui-selected-body">
                 {menuContent[selectedItem]?.body}
               </pre>
               <div className="tui-selected-footer">
-                Press Esc/Backspace to return
+                {tuiStrings.backHint}
               </div>
             </div>
           ) : (
@@ -251,14 +191,14 @@ export default function TerminalTUI() {
                     className={`tui-menu-item ${index === selectedIndex ? 'selected' : ''}`}
                   >
                     <span className="tui-menu-arrow">
-                      {index === selectedIndex ? '▶' : ''}
+                      {index === selectedIndex ? '\u25B6' : ''}
                     </span>
                     <span>{item}</span>
                   </div>
                 ))}
               </div>
               <div className="tui-footer">
-                ↑/↓ Navigate · Enter Select · q/ctrl+c Quit
+                {tuiStrings.navHint}
               </div>
             </>
           )}
@@ -277,7 +217,7 @@ export default function TerminalTUI() {
       </div>
       <div className="terminal-prompt-container">
         <div className="terminal-prompt-line">
-          <span className="terminal-prompt-symbol">visitor@damasteros {cwd} $</span>
+          <span className="terminal-prompt-symbol">{promptSymbol} {cwd} $</span>
           <input
             ref={inputRef}
             className="terminal-input"

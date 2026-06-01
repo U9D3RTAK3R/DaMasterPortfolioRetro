@@ -15,7 +15,7 @@ export default function SecretTxt() {
       <div className="secret-command">
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Terminal size={16} />
-          <code>ssh visitor@da-master-portfolio</code>
+          <code>ssh visitor@portfolio</code>
         </span>
       </div>
 

@@ -2,9 +2,9 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import emailjs from '@emailjs/browser';
 import { Send } from 'lucide-react';
 
-const EMAILJS_SERVICE_ID = '';
-const EMAILJS_TEMPLATE_ID = '';
-const EMAILJS_PUBLIC_KEY = '';
+const EMAILJS_SERVICE_ID = 'service_pph6m9w';
+const EMAILJS_TEMPLATE_ID = 'template_qj0w0vp';
+const EMAILJS_PUBLIC_KEY = 'D0v0z3ymtO1EfL-ui';
 
 function normalizeUrl(input: string): string {
   let url = input.trim();

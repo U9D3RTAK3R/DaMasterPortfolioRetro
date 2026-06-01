@@ -6,33 +6,34 @@ export interface Project {
 
 export const projectsData: Project[] = [
   {
-    title: 'Smart Ambulance Booking System',
-    description: 'A real-time emergency response platform connecting hospitals, ambulances, and patients through an intelligent dispatch algorithm.',
+    title: 'Cognify',
+    description: 'AI-Powered Personalized & Gamified Learning Platform',
     links: [
-      { label: 'GitHub', url: 'https://github.com/damasterstroke/smart-ambulance' },
-      { label: 'Live Demo', url: '#' },
+      { label: 'GitHub', url: 'https://github.com/U9D3RTAK3R/Cognify' },
+      { label: 'Live Demo', url: 'https://cognify.localplayer.dev/' },
     ],
   },
   {
-    title: 'SHEBS - Smart Health Ecosystem',
-    description: 'An integrated health management system with patient records, appointment scheduling, and telemedicine capabilities.',
+    title: 'SEBS - Smart Emergency Booking System',
+    description: 'An healthcare ecosystem facilitating the rapid response emergency services',
     links: [
-      { label: 'GitHub', url: 'https://github.com/damasterstroke/shebs' },
+      { label: 'GitHub', url: '#' },
       { label: 'Documentation', url: '#' },
     ],
   },
   {
-    title: 'DaMaster Portfolio OS',
-    description: 'This very portfolio! A retro computer-themed interactive portfolio built with React and TypeScript.',
+    title: 'DaMaster Portfolio V1.5',
+    description: 'The original portfolio that I built with React and TypeScript.',
     links: [
-      { label: 'Source Code', url: '#' },
+      { label: 'GitHub', url: 'https://github.com/U9D3RTAK3R/DaMasterPortFolio' },
+      { label: 'Live Link', url: 'https://aritra.is-a.dev/'},
     ],
   },
   {
-    title: 'NeoVim Config',
-    description: 'A carefully crafted Neovim configuration for an optimal development experience, featuring LSP, DAP, and a beautiful UI.',
+    title: 'Coming Soon',
+    description: 'Soon of the Coming ~~',
     links: [
-      { label: 'GitHub', url: 'https://github.com/damasterstroke/nvim-config' },
+      { label: 'Source Code', url: '#' },
     ],
   },
 ];

@@ -1,10 +1,10 @@
 import { Mail, GitFork, Link, Globe } from 'lucide-react';
 
 const contacts = [
-  { icon: Mail, label: 'Email', value: 'damasterstroke@proton.me', href: 'mailto:damasterstroke@proton.me' },
-  { icon: GitFork, label: 'GitHub', value: '@damasterstroke', href: 'https://github.com/damasterstroke' },
-  { icon: Link, label: 'LinkedIn', value: 'damasterstroke', href: 'https://linkedin.com/in/damasterstroke' },
-  { icon: Globe, label: 'Website', value: 'damasterstroke.dev', href: 'https://damasterstroke.dev' },
+  { icon: Mail, label: 'Email', value: 'aritrasaha0508g@gmail.com', href: 'mailto:aritrasaha0508g@gmail.com' },
+  { icon: GitFork, label: 'GitHub', value: '@U9D3RTAK3R', href: 'https://github.com/U9D3RTAK3R' },
+  { icon: Link, label: 'LinkedIn', value: 'Aritra Saha', href: 'https://www.linkedin.com/in/aritra-saha-a5ab88311/' },
+  { icon: Globe, label: 'Website', value: 'aritra.is-a.dev', href: 'https://aritra.is-a.dev' },
 ];
 
 export default function Contact() {

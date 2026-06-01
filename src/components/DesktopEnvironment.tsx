@@ -1,5 +1,5 @@
 import { useReducer, useCallback, useState, useEffect } from 'react';
-import { User, Mail, BarChart3, FolderKanban, FileText, Terminal as TerminalIcon } from 'lucide-react';
+import { User, Mail, BarChart3, FolderKanban, FileText, Terminal as TerminalIcon, Globe, Sun, Moon } from 'lucide-react';
 import DesktopIcon from './DesktopIcon';
 import WindowManager from './WindowManager';
 import Profile from './apps/Profile';
@@ -8,9 +8,11 @@ import SkillsChart from './apps/SkillsChart';
 import Projects from './apps/Projects';
 import SecretTxt from './apps/SecretTxt';
 import TerminalTUI from './apps/TerminalTUI';
+import Browser from './apps/Browser';
 import WeatherWidget from './WeatherWidget';
 import SoundWidget from './SoundWidget';
 import DesktopContext from '../context/DesktopContext';
+import { playSound } from '../utils/sounds';
 
 interface OpenWindow {
   id: string;
@@ -114,6 +116,7 @@ export default function DesktopEnvironment() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const { windows, activeWindow } = state;
   const [istTime, setIstTime] = useState('');
+  const [darkMode, setDarkMode] = useState(true);
 
   useEffect(() => {
     const update = () => {
@@ -150,6 +153,7 @@ export default function DesktopEnvironment() {
     { id: 'projects', label: 'projects', icon: FolderKanban, component: <Projects />, title: 'projects' },
     { id: 'secret', label: 'secret.txt', icon: FileText, component: <SecretTxt />, title: 'secret.txt', x: 300, y: 60 },
     { id: 'terminal', label: 'Terminal', icon: TerminalIcon, component: <TerminalTUI />, title: 'Terminal', x: 400, y: 80, width: 600, height: 420 },
+    { id: 'browser', label: 'browser', icon: Globe, component: <Browser />, title: 'Browser - Easily Accessible Info at your fingertips', x: 500, y: 60, width: 560, height: 520 },
   ];
 
   const getWindowPosition = (icon: typeof icons[0]) => {
@@ -159,9 +163,12 @@ export default function DesktopEnvironment() {
   };
 
   return (
-    <DesktopContext.Provider value={{ openApp }}>
-    <div className="desktop">
+    <DesktopContext.Provider value={{ openApp, darkMode }}>
+    <div className="desktop" data-theme={darkMode ? 'dark' : 'light'}>
       <div className="desktop-wallpaper">
+        <div className="desktop-background-text">
+          PORTFOLIO<br />VERSION 1.0
+        </div>
         <div className="desktop-icons">
           {icons.map(item => (
             <DesktopIcon
@@ -180,7 +187,7 @@ export default function DesktopEnvironment() {
           <div key={win.id} style={{ display: win.minimized ? 'none' : undefined }}>
             <WindowManager
               title={win.title}
-              onClose={() => dispatch({ type: 'CLOSE', id: win.id })}
+              onClose={() => { playSound('window-close.mp3'); dispatch({ type: 'CLOSE', id: win.id }); }}
               onMinimize={() => dispatch({ type: 'MINIMIZE', id: win.id })}
               onMaximize={() => dispatch({ type: 'TOGGLE_MAXIMIZE', id: win.id })}
               onFocus={() => dispatch({ type: 'FOCUS', id: win.id })}
@@ -201,7 +208,7 @@ export default function DesktopEnvironment() {
       </div>
 
       <div className="taskbar">
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent-color)' }}>DaMasterOS</span>
+        <span className="os-title">DaMasterOS</span>
         {windows.map(win => (
           <div
             key={win.id}
@@ -211,7 +218,14 @@ export default function DesktopEnvironment() {
             {win.title}
           </div>
         ))}
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="status-area">
+          <button
+            className="theme-toggle"
+            onClick={() => setDarkMode(prev => !prev)}
+            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {darkMode ? <Sun size={12} /> : <Moon size={12} />}
+          </button>
           <WeatherWidget />
           <SoundWidget />
           <div className="taskbar-time">{istTime} IST</div>

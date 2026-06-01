@@ -35,9 +35,11 @@ export default function WindowManager({
   const [size, setSize] = useState({ width, height });
 
   useEffect(() => {
-    setPos({ x, y });
-    setSize({ width, height });
-  }, [x, y, width, height]);
+    if (!isMaximized) {
+      setPos({ x, y });
+      setSize({ width, height });
+    }
+  }, [x, y, width, height, isMaximized]);
 
   const latestRef = useRef({ x: pos.x, y: pos.y, w: size.width, h: size.height });
   latestRef.current = { x: pos.x, y: pos.y, w: size.width, h: size.height };
@@ -45,7 +47,7 @@ export default function WindowManager({
   const dragStartRef = useRef({ startX: 0, startY: 0, startPosX: 0, startPosY: 0 });
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest('.window-dots, .window-dot')) return;
+    if ((e.target as HTMLElement).closest('.window-header-buttons, .win-btn')) return;
     if (isMaximized) return;
     onFocus();
     const cur = latestRef.current;
@@ -135,10 +137,10 @@ export default function WindowManager({
     <div className={isMaximized ? 'window-container window-maximized' : 'window-container'} style={outerStyle}>
       <div className="window">
         <div className="window-header" onMouseDown={isMaximized ? undefined : handleMouseDown} onClick={onFocus}>
-          <div className="window-dots">
-            <div className="window-dot close" onClick={(e) => { e.stopPropagation(); onClose(); }} title="Close" />
-            <div className="window-dot minimize" onClick={(e) => { e.stopPropagation(); onMinimize(); }} title="Minimize" />
-            <div className="window-dot maximize" onClick={(e) => { e.stopPropagation(); onMaximize(); }} title={isMaximized ? 'Restore' : 'Maximize'} />
+          <div className="window-header-buttons">
+            <button className="win-btn close-btn" onClick={(e) => { e.stopPropagation(); onClose(); }} title="Close">✕</button>
+            <button className="win-btn" onClick={(e) => { e.stopPropagation(); onMinimize(); }} title="Minimize">＿</button>
+            <button className="win-btn" onClick={(e) => { e.stopPropagation(); onMaximize(); }} title={isMaximized ? 'Restore' : 'Maximize'}>{isMaximized ? '❐' : '□'}</button>
           </div>
           <span className="window-title">{title}</span>
         </div>

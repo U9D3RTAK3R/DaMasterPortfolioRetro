@@ -9,12 +9,18 @@ import {
 } from 'chart.js';
 import { Radar } from 'react-chartjs-2';
 import { skillsData } from '../../data/skills';
+import { useDesktop } from '../../context/DesktopContext';
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
 export default function SkillsChart() {
+  const { darkMode } = useDesktop();
   const labels = skillsData.map(s => s.name);
   const levels = skillsData.map(s => s.level);
+
+  const textColor = darkMode ? '#cdd6f4' : '#1a1a1a';
+  const gridColor = darkMode ? 'rgba(49, 50, 68, 0.5)' : 'rgba(180, 160, 140, 0.4)';
+  const tickColor = darkMode ? 'rgba(205, 214, 244, 0.5)' : 'rgba(100, 80, 60, 0.5)';
 
   const chartData = {
     labels,
@@ -26,7 +32,7 @@ export default function SkillsChart() {
         borderColor: 'rgba(137, 180, 250, 0.8)',
         borderWidth: 2,
         pointBackgroundColor: 'rgba(137, 180, 250, 0.8)',
-        pointBorderColor: '#fff',
+        pointBorderColor: darkMode ? '#fff' : '#f5f0e8',
         pointBorderWidth: 1,
         pointRadius: 4,
       },
@@ -40,14 +46,14 @@ export default function SkillsChart() {
         max: 100,
         ticks: {
           stepSize: 20,
-          color: 'rgba(205, 214, 244, 0.5)',
+          color: tickColor,
           backdropColor: 'transparent',
           font: { size: 10 },
         },
-        grid: { color: 'rgba(49, 50, 68, 0.5)' },
-        angleLines: { color: 'rgba(49, 50, 68, 0.5)' },
+        grid: { color: gridColor },
+        angleLines: { color: gridColor },
         pointLabels: {
-          color: '#cdd6f4',
+          color: textColor,
           font: { size: 11 },
         },
       },

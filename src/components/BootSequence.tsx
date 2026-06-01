@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { bootLogs } from '../data/bootLogs';
+import { playSound, stopAllSounds } from '../utils/sounds';
 
 interface BootSequenceProps {
   onComplete: () => void;
@@ -10,12 +11,23 @@ export default function BootSequence({ onComplete }: BootSequenceProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (visibleCount === 0) {
+      playSound('boot-click.mp3');
+      setTimeout(() => playSound('boot-hum.mp3'), 400);
+    }
+  }, []);
+
+  useEffect(() => {
     if (visibleCount < bootLogs.length) {
-      const delay = 30 + Math.random() * 60;
+      const delay = 60 + Math.random() * 80;
       const timer = setTimeout(() => setVisibleCount(prev => prev + 1), delay);
       return () => clearTimeout(timer);
     } else {
-      const timer = setTimeout(onComplete, 800);
+      const timer = setTimeout(() => {
+        stopAllSounds();
+        playSound('desktop-start.mp3');
+        onComplete();
+      }, 1200);
       return () => clearTimeout(timer);
     }
   }, [visibleCount, onComplete]);

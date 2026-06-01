@@ -8,7 +8,7 @@ export default function SecretTxt() {
         <span>secret.txt</span>
       </div>
 
-      <p style={{ color: 'var(--text-primary)', opacity: 0.8, lineHeight: 1.6 }}>
+      <p className="secret-description">
         To access the master terminal, run the following command in a terminal emulator:
       </p>
 

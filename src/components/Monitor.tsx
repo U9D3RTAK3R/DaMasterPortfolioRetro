@@ -13,26 +13,29 @@ export default function Monitor({ state, children, onPowerClick }: MonitorProps)
     <div className={`monitor-wrapper ${poweredOn ? 'powered-on' : ''}`}>
       <div className="monitor">
         <div className={`monitor-screen ${poweredOn ? 'on' : ''}`}>
-          {state === 'OFF' && (
-            <div className="power-button-container">
-              <button className="power-button" onClick={onPowerClick} title="Power On">
-                <Power className="power-icon" />
-              </button>
-              <span className="power-label">PRESS TO BOOT</span>
-            </div>
-          )}
           {children}
-
-          {(state === 'BOOTING' || state === 'DESKTOP') && (
-            <button
-              className="power-button-corner"
-              onClick={onPowerClick}
-              title={state === 'DESKTOP' ? 'Shut Down' : 'Power Off'}
-            >
-              <Power size={16} />
-            </button>
-          )}
         </div>
+
+        <div className="monitor-bezel-bottom">
+          <div className="monitor-brand">DaMasterOS</div>
+
+          <div className="vrt-slot">
+            <div className="vrt-slot-label">VRT</div>
+            <div className="vrt-slot-grill">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="vrt-slot-line" />
+              ))}
+            </div>
+          </div>
+
+          <div className="monitor-power-section">
+            <div className={`power-led ${poweredOn ? 'on' : ''}`} />
+            <button className="power-button-physical" onClick={onPowerClick} title={poweredOn ? 'Power Off' : 'Power On'}>
+              <Power size={14} />
+            </button>
+          </div>
+        </div>
+
         <div className="monitor-stand" />
         <div className="monitor-base" />
       </div>

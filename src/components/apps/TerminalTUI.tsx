@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useDesktop } from '../../context/DesktopContext';
+import { playSound } from '../../utils/sounds';
 
 const ASCII_ART = `
       ___           ___           ___     
@@ -175,6 +176,7 @@ export default function TerminalTUI() {
       default:
         if (trimmed) {
           setHistory(prev => [...prev, `bash: ${command}: command not found`]);
+          if (command !== 'ssh') playSound('error.mp3');
         }
         break;
     }
@@ -229,36 +231,38 @@ export default function TerminalTUI() {
           </div>
         </div>
 
-        {selectedItem ? (
-          <div className="tui-selected-content">
-            <div className="tui-selected-header">$ cat {selectedItem.toLowerCase().replace(' ', '-')}.md</div>
-            <pre className="tui-selected-body">
-              {menuContent[selectedItem]?.body}
-            </pre>
-            <div className="tui-selected-footer">
-              Press Esc/Backspace to return
+        <div className="tui-body">
+          {selectedItem ? (
+            <div className="tui-selected-content">
+              <div className="tui-selected-header">$ cat {selectedItem.toLowerCase().replace(' ', '-')}.md</div>
+              <pre className="tui-selected-body">
+                {menuContent[selectedItem]?.body}
+              </pre>
+              <div className="tui-selected-footer">
+                Press Esc/Backspace to return
+              </div>
             </div>
-          </div>
-        ) : (
-          <>
-            <div className="tui-menu">
-              {menuItems.map((item, index) => (
-                <div
-                  key={item}
-                  className={`tui-menu-item ${index === selectedIndex ? 'selected' : ''}`}
-                >
-                  <span className="tui-menu-arrow">
-                    {index === selectedIndex ? '▶' : ''}
-                  </span>
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-            <div className="tui-footer">
-              ↑/↓ Navigate · Enter Select · q/ctrl+c Quit
-            </div>
-          </>
-        )}
+          ) : (
+            <>
+              <div className="tui-menu">
+                {menuItems.map((item, index) => (
+                  <div
+                    key={item}
+                    className={`tui-menu-item ${index === selectedIndex ? 'selected' : ''}`}
+                  >
+                    <span className="tui-menu-arrow">
+                      {index === selectedIndex ? '▶' : ''}
+                    </span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="tui-footer">
+                ↑/↓ Navigate · Enter Select · q/ctrl+c Quit
+              </div>
+            </>
+          )}
+        </div>
       </div>
     );
   }
